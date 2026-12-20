@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#03642B">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Mumbai shops">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<title>Mumbai shopping days</title>
+<style>
+  :root { --g: #03642B; --box: #015122; --ink: #fff; --soft: #C8DDD0; --acc: #EFDD71; --onacc: #01421A; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--g); color: var(--ink); font: 16px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  header { position: sticky; top: 0; z-index: 2; background: var(--g); padding: calc(env(safe-area-inset-top) + 14px) 16px 10px; }
+  h1 { margin: 0 0 10px; font-size: 15px; font-weight: 500; color: var(--soft); }
+  .tabs { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; }
+  .tab { border: 0; border-radius: 12px; background: var(--box); color: var(--ink); padding: 8px 0; font: inherit; cursor: pointer; }
+  .tab small { display: block; font-size: 13px; color: var(--soft); }
+  .tab b { font-size: 17px; }
+  .tab[aria-selected="true"] { background: var(--acc); color: var(--onacc); }
+  .tab[aria-selected="true"] small { color: var(--onacc); }
+  main { padding: 6px 16px calc(env(safe-area-inset-bottom) + 24px); max-width: 640px; margin: 0 auto; }
+  .day { font-size: 28px; font-weight: 700; margin: 8px 0 2px; }
+  .meta { color: var(--soft); margin: 0 0 12px; }
+  .note { background: var(--box); border-radius: 16px; padding: 12px 14px; margin: 0 0 14px; font-size: 15px; }
+  .routes { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 16px; }
+  .btn { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 18px; border-radius: 999px; background: var(--acc); color: var(--onacc); font-weight: 600; text-decoration: none; }
+  .btn.alt { background: transparent; color: var(--ink); border: 1px solid #639F7C; }
+  .stop { display: grid; grid-template-columns: 58px 1fr; gap: 12px; padding: 12px 0; border-top: 1px solid rgba(255,255,255,.14); }
+  .t { background: var(--box); border-radius: 10px; text-align: center; font-weight: 700; padding: 8px 0; height: fit-content; font-variant-numeric: tabular-nums; }
+  .stop.next .t { background: var(--acc); color: var(--onacc); }
+  .n { font-weight: 600; font-size: 17px; }
+  .appt { display: inline-block; font-size: 13px; font-weight: 600; background: var(--acc); color: var(--onacc); border-radius: 6px; padding: 1px 6px; margin-left: 6px; vertical-align: 2px; }
+  .d { color: var(--soft); font-size: 15px; margin-top: 2px; }
+  .d .star { color: var(--acc); font-weight: 600; }
+  .links { display: flex; flex-wrap: wrap; gap: 6px 16px; margin-top: 6px; font-size: 15px; }
+  .links a { color: var(--acc); }
+  .hotel .n { color: var(--soft); font-weight: 500; }
+  footer { color: var(--soft); font-size: 13px; margin-top: 18px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Mumbai shopping days · all times Mumbai time</h1>
+  <div class="tabs" role="tablist" id="tabs"></div>
+</header>
+<main id="main"></main>
+<script>
+const HOTEL = "Grand Hyatt Mumbai, Off Western Express Highway, Santacruz (E) 400055";
+// t: time, n: stop, ap: appointment note, k: key designers, a: address (as in the plan), q: map search, p: phones
+const PLAN = [
+  { date: "2026-12-29", area: "Santacruz W, Bandra and Pali Hill", note: "Appointments: Kalki 12:00, Aza 14:00, Pernia 16:00 (Pernia still to be confirmed). Landing 02:20 from Bangkok, so rest first.", stops: [
+    { t: "11:45", n: "Leave Grand Hyatt", hotel: 1 },
+    { t: "12:00", n: "Kalki Fashion", ap: "Appointment", k: "Kalki (own label)", a: "101 Prime Plaza, SV Road, Santacruz (W) 400054", p: ["022 4890 0247", "022 4890 0416"] },
+    { t: "13:05", n: "Seasons", k: "Not confirmed: ask in store", a: "Plaza Asiad, SV Road, opp Danabhai Jewellers, Santacruz (W) 400054", p: ["022 6145 9999"] },
+    { t: "14:00", n: "Aza Santacruz", ap: "Appointment", k: "Multi-designer: ask which of Dolly J and Seema Gujral are in this store", a: "Ground Floor, Fair Field CHS, Santacruz (W) 400054", p: ["86558 23733"] },
+    { t: "15:05", n: "Ensemble Santacruz", k: "Multi-designer: Tarun Tahiliani, Anamika Khanna, Anjul Bhandari, Shaveta & Anuj, Mrunalini Rao", a: "11 Span Centre, South Avenue, Santacruz (W) 400054", p: ["+91 99307 21115"] },
+    { t: "16:00", n: "Pernia's Pop-Up Studio Bandra", ap: "Appointment TBC", k: "★ Dolly J, ★ Seema Gujral, Aisha Rao, Anushree Reddy, Nupur Kanoi, Kalighata", a: "Linking Road, Bandra (W) 400054", p: ["+91 91521 00964"] },
+    { t: "17:10", n: "Ogaan Pali Hill", k: "Multi-designer: ask for Seema Gujral (not confirmed for this branch)", a: "317/3 1st Floor, Dr Ambedkar Road, opp Kotak Mahindra Bank, Pali Hill, Khar (W) 400052", p: ["+91 99713 22360"] },
+    { t: "18:10", n: "Back at Grand Hyatt", hotel: 1 }] },
+  { date: "2026-12-30", area: "South Mumbai", note: "One long day. Shops that close at 19:00 come first; lunch after Jigya M. Jayanti Reddy may close at 20:00, so call ahead.", stops: [
+    { t: "10:15", n: "Leave Grand Hyatt", hotel: 1 },
+    { t: "10:50", n: "Aza Altamount + Mahima Mahajan", k: "Aza: ask for Dolly J and Seema Gujral. Mahima Mahajan: own label", a: "Aza: 21 Altamount Road 400026. Mahima: Gandhi House, 40 Altamount Road, opp Antilia 400026", q: "Aza, 21 Altamount Road, Mumbai 400026", p: ["022 2353 0212", "+91 92667 74484"] },
+    { t: "11:50", n: "Mubarak Baug (Abu Jani Sandeep Khosla)", k: "Abu Jani Sandeep Khosla (own label). Closed Sundays", a: "Framjee Cawasjee Institute, opp Metro Cinema, Dhobitalao, Kalbadevi 400002", p: ["+91 91670 44177"] },
+    { t: "12:35", n: "Tarun Tahiliani", k: "Own label. Phone not verified", a: "Dubash House, JN Heredia Road, Ballard Estate 400001" },
+    { t: "13:25", n: "Rahul Mishra", k: "Own label", a: "298 GF City Ice Building, Perin Nariman Street 400001", p: ["+91 98192 12226"] },
+    { t: "14:10", n: "Sabyasachi", k: "Own label. Ask if a bridal appointment is needed", a: "ICP Fort Heritage, Veer Nariman Road, off Horniman Circle 400001", p: ["+91 90620 66868", "022 6905 1111"] },
+    { t: "14:55", n: "Jigya M, then lunch", k: "Own label", a: "G-2 Brady House, Veer Nariman Road 400001", p: ["+91 99300 57777", "+91 99300 87777"] },
+    { t: "16:05", n: "Pernia's Pop-Up Studio Fort (incl. Payal Singhal)", k: "★ Dolly J, ★ Seema Gujral, Payal Singhal, Amit Aggarwal, Arpita Mehta, Ridhi Mehra, Rahul Mishra, Jayanti Reddy, Anushree Reddy, Rohit Gandhi & Rahul Khanna, Surbhi Shah", a: "First Floor, 381 Ismail Building, Dr D N Road, Flora Fountain 400001", p: ["+91 82913 59246", "+91 93215 78764"] },
+    { t: "16:45", n: "Amit Aggarwal", k: "Own label. New flagship: address not confirmed, call first", a: "30 K Dubash Marg, Kala Ghoda 400001", p: ["88820 06131"] },
+    { t: "17:20", n: "Ogaan + Gazal Gupta", k: "Gazal Gupta (own label). Ogaan: Rashmi Varma, Kavita Bhartia, Kiran Uttam Ghosh, Payal Khandwala, Shivan & Narresh. Ask for ★ Seema Gujral", a: "6/8 Navbharat House, Burjorji Bharucha Marg, Kala Ghoda 400001", p: ["+91 98203 36404", "+91 99301 35880"] },
+    { t: "18:00", n: "DollyJ Studio", k: "★ Dolly J (own studio)", a: "5-52 Mittal Avenue, B Bharucha Road, Kala Ghoda, Fort 400001", p: ["+91 70457 50140", "+91 70457 50141"] },
+    { t: "18:45", n: "Rimple & Harpreet", k: "Own label. Phone not found", a: "4th Floor, 18/20 Bhogilal Building, K Dubash Marg, Fort 400001" },
+    { t: "19:20", n: "Aisha Rao", k: "Own label", a: "06, 14/18 Yashwant Chambers, Military Square Lane, Kala Ghoda 400001", p: ["+91 90042 75094"] },
+    { t: "19:55", n: "Jayanti Reddy", k: "Own label. May close at 20:00: call ahead", a: "Crossley House, GF, British Hotel Lane 400001", p: ["+91 98210 04830"] },
+    { t: "21:10", n: "Back at Grand Hyatt", hotel: 1 }] },
+  { date: "2026-12-31", area: "Khar and Bandra", note: "Aim to be back before New Year's Eve traffic builds.", stops: [
+    { t: "11:00", n: "Leave Grand Hyatt", hotel: 1 },
+    { t: "11:15", n: "House of Masaba", k: "Own label", a: "Shop 1-2, Nalini Apts, 347A Linking Road, Khar (W) 400052", p: ["084228 23533"] },
+    { t: "12:15", n: "Arpita Mehta", k: "Own label. Closed Sundays", a: "Rajgir Apartment, Road No. 8, Khar (W) 400052", p: ["+91 75066 33202"] },
+    { t: "13:05", n: "Aza Bandra + Papa Don't Preach", k: "Aza: ask for Dolly J and Seema Gujral. Papa Don't Preach: own label", a: "Aza: 24 Turner Road. PDP: No.1 Raheja Silver Rock, Turner Road, Bandra (W) 400050", q: "Aza, 24 Turner Road, Bandra (W) 400050", p: ["+91 98332 81197", "+91 98675 66114"] },
+    { t: "14:20", n: "Back at Grand Hyatt", hotel: 1 }] },
+  { date: "2027-01-01", area: "Juhu (spare day)", note: "New Year's Day: opening hours unknown, so call before going.", stops: [
+    { t: "12:00", n: "Leave Grand Hyatt", hotel: 1 },
+    { t: "12:10", n: "Aza Juhu + House of Masaba Juhu", k: "Aza: ask for Dolly J and Seema Gujral. House of Masaba: own label", a: "Aza: 15A Shishir, Juhu Tara Road 400049. Masaba: Unit 8, Sujata CHS, Plot 28, Juhu Tara Road 400049", q: "Aza, 15A Shishir, Juhu Tara Road, Mumbai 400049", p: ["98339 51198", "+91 96196 67603"] },
+    { t: "13:25", n: "Back at Grand Hyatt", hotel: 1 }] },
+  { date: "2027-01-02", area: "Spare day", note: "Go back to favourites. Mubarak Baug is open on Saturday, closed on Sunday.", stops: [] },
+  { date: "2027-01-03", area: "Morning only", note: "Final decisions near the hotel. Check-out 12:00. Rahul Mishra, Tarun Tahiliani, Mubarak Baug and Arpita Mehta are closed on Sundays.", stops: [] },
+];
+
+const enc = encodeURIComponent, esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+const mapQ = s => s.q || s.n.replace(/\s*\(.*\)|, then lunch/g, "") + ", " + s.a;
+const search = q => "https://www.google.com/maps/search/?api=1&query=" + enc(q);
+const tel = p => "tel:" + p.replace(/[^\d+]/g, "").replace(/^0(?=\d{10}$)/, "+91").replace(/^(?=\d{10}$)/, "+91");
+// The day's driving route: hotel, the shops in order, hotel. Google Maps takes 9 stops between start and end, so a longer day is split in equal parts.
+function routes(day) {
+  const shops = day.stops.filter(s => !s.hotel);
+  if (!shops.length) return [];
+  const pts = [HOTEL, ...shops.map(mapQ), HOTEL], names = ["hotel", ...shops.map(s => s.n.replace(/\s*\(.*\)/, "")), "hotel"];
+  const legs = pts.length - 1, n = Math.ceil(legs / 10), size = Math.ceil(legs / n), out = [];
+  for (let i = 0; i < legs; i += size) {
+    const j = Math.min(i + size, legs), mid = pts.slice(i + 1, j);
+    out.push({ to: names[j], url: "https://www.google.com/maps/dir/?api=1&origin=" + enc(pts[i]) + "&destination=" + enc(pts[j]) + (mid.length ? "&waypoints=" + mid.map(enc).join("%7C") : "") + "&travelmode=driving" });
+  }
+  return out;
+}
+const label = (iso, o) => new Intl.DateTimeFormat("en-GB", { ...o, timeZone: "UTC" }).format(new Date(iso + "T00:00:00Z"));
+const mumbaiNow = () => { const d = new Date(Date.now() + 330 * 60000); return { iso: d.toISOString().slice(0, 10), min: d.getUTCHours() * 60 + d.getUTCMinutes() }; };
+const minOf = t => +t.slice(0, 2) * 60 + +t.slice(3);
+
+function show(i) {
+  const day = PLAN[i], now = mumbaiNow(), today = now.iso === day.date;
+  document.querySelectorAll(".tab").forEach((b, k) => b.setAttribute("aria-selected", k === i));
+  const next = today ? day.stops.findIndex(s => minOf(s.t) >= now.min - 15) : -1, rs = routes(day);
+  const route = rs.length ? '<div class="routes">' + rs.map((r, k) => '<a class="btn' + (k ? " alt" : "") + '" href="' + esc(r.url) + '" target="_blank" rel="noopener">▶ ' + (rs.length > 1 ? "Route part " + (k + 1) + " (to " + esc(r.to) + ")" : "Day route in Google Maps") + "</a>").join("") + "</div>" : "";
+  const stops = day.stops.map((s, k) => '<div class="stop' + (s.hotel ? " hotel" : "") + (k === next ? " next" : "") + '"><div class="t">' + s.t + '</div><div><div class="n">' + esc(s.n) + (s.ap ? '<span class="appt">' + s.ap + "</span>" : "") + "</div>" +
+    (s.k ? '<div class="d">' + esc(s.k).replace(/★ [^,.]+/g, m => '<span class="star">' + m + "</span>") + "</div>" : "") +
+    (s.a ? '<div class="d">' + esc(s.a) + "</div>" : "") +
+    (s.hotel ? "" : '<div class="links"><a href="' + esc(search(mapQ(s))) + '" target="_blank" rel="noopener">Map</a>' + (s.p || []).map(p => '<a href="' + tel(p) + '">' + esc(p) + "</a>").join("") + "</div>") + "</div></div>").join("");
+  document.getElementById("main").innerHTML = '<div class="day">' + label(day.date, { weekday: "long", day: "numeric", month: "long" }) + '</div><p class="meta">' + esc(day.area) + "</p>" +
+    route + '<div class="note">' + esc(day.note) + "</div>" + stops + "<footer>★ = favourite designers. Tap Map for one shop, or the route button for the whole day.</footer>";
+  history.replaceState(null, "", "#" + day.date);
+}
+document.getElementById("tabs").innerHTML = PLAN.map((d, i) => '<button class="tab" role="tab" onclick="show(' + i + ')"><small>' + label(d.date, { weekday: "short" }) + "</small><b>" + label(d.date, { day: "numeric" }) + "</b></button>").join("");
+const hash = PLAN.findIndex(d => "#" + d.date === location.hash), now = mumbaiNow(), todayI = PLAN.findIndex(d => d.date === now.iso);
+show(hash >= 0 ? hash : todayI >= 0 ? todayI : now.iso > PLAN[PLAN.length - 1].date ? PLAN.length - 1 : 0);
+</script>
+</body>
+</html>
